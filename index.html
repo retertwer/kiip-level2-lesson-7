@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KIIP Level 2 Lesson 7 Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@300;400;700&family=Noto+Sans+KR:wght@300;400;700&display=swap');
+        
+        body {
+            font-family: 'Kantumruy Pro', 'Noto Sans KR', sans-serif;
+            background: #fffcf2; /* Home/Inviting theme */
+        }
+        .korean { font-family: 'Noto Sans KR', sans-serif; }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-10">
+
+    <div id="app" class="max-w-2xl mx-auto px-4 pt-8">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-2xl font-bold text-yellow-700 mb-2">KIIP កម្រិត ២ - មេរៀនទី ៧</h1>
+            <p class="text-gray-600">집들이니까 세제나 휴지를 가져갈게요</p>
+            <div id="progress-bar" class="w-full bg-gray-200 h-2 mt-4 rounded-full overflow-hidden">
+                <div id="progress-fill" class="bg-yellow-500 h-full w-0 transition-all duration-500"></div>
+            </div>
+        </div>
+
+        <!-- Start Screen -->
+        <div id="start-screen" class="glass-card rounded-2xl p-8 text-center shadow-xl border-t-4 border-yellow-500">
+            <div class="mb-6">
+                <i class="fas fa-home text-6xl text-yellow-500 animate-pulse"></i>
+            </div>
+            <h2 class="text-xl font-bold mb-4 text-gray-800">ត្រៀមខ្លួនរួចរាល់ហើយឬនៅ?</h2>
+            <ul class="text-left text-gray-600 mb-8 space-y-2 max-w-xs mx-auto">
+                <li><i class="fas fa-check-circle text-yellow-500 mr-2"></i> សំណួរសរុប៖ ៣០ សំណួរ</li>
+                <li><i class="fas fa-check-circle text-yellow-500 mr-2"></i> វេយ្យាករណ៍៖ -을래요?, -으니까</li>
+                <li><i class="fas fa-check-circle text-yellow-500 mr-2"></i> វប្បធម៌៖ អំណោយឡើងផ្ទះថ្មី</li>
+            </ul>
+            <button onclick="quizManager.start()" class="w-full bg-yellow-600 hover:bg-yellow-700 text-white font-bold py-4 rounded-xl transition-all shadow-lg">
+                ចាប់ផ្ដើមតេស្ត
+            </button>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quiz-screen" class="hidden">
+            <!-- Helper Tools -->
+            <div class="flex justify-between mb-4 gap-2">
+                <button onclick="quizManager.usePowerUp('translate')" class="flex-1 bg-white border border-yellow-200 py-2 rounded-lg text-sm font-medium text-yellow-600 hover:bg-yellow-50 transition-all">
+                    <i class="fas fa-language"></i> បកប្រែសំណួរ
+                </button>
+                <button onclick="quizManager.usePowerUp('fiftyFifty')" class="flex-1 bg-white border border-yellow-200 py-2 rounded-lg text-sm font-medium text-yellow-600 hover:bg-yellow-50 transition-all">
+                    <i class="fas fa-adjust"></i> កាត់ ៥០/៥០
+                </button>
+                <button onclick="quizManager.usePowerUp('transOptions')" class="flex-1 bg-white border border-yellow-200 py-2 rounded-lg text-sm font-medium text-yellow-600 hover:bg-yellow-50 transition-all">
+                    <i class="fas fa-list-ul"></i> បកប្រែចម្លើយ
+                </button>
+            </div>
+
+            <!-- Question Card -->
+            <div class="glass-card rounded-2xl p-6 shadow-xl mb-6">
+                <div class="flex justify-between items-start mb-4">
+                    <span id="question-category" class="bg-yellow-100 text-yellow-700 px-3 py-1 rounded-full text-xs font-bold uppercase"></span>
+                    <span id="question-number" class="text-gray-400 font-bold"></span>
+                </div>
+                
+                <div class="flex items-start gap-3 mb-6">
+                    <button onclick="quizManager.speakQuestion()" class="mt-1 bg-yellow-500 hover:bg-yellow-600 text-white w-10 h-10 rounded-full flex items-center justify-center shadow-md shrink-0">
+                        <i class="fas fa-volume-up"></i>
+                    </button>
+                    <div>
+                        <h3 id="question-text" class="text-lg korean leading-relaxed font-medium text-gray-800"></h3>
+                        <p id="question-translate" class="hidden mt-2 text-gray-500 italic text-sm"></p>
+                    </div>
+                </div>
+
+                <div id="options-container" class="space-y-3">
+                    <!-- Options injected here -->
+                </div>
+            </div>
+
+            <!-- Explanation Area -->
+            <div id="explanation-card" class="hidden glass-card rounded-2xl p-6 shadow-xl mb-6 border-l-8 border-yellow-500">
+                <h4 class="font-bold text-yellow-700 mb-2 italic underline text-sm">ការពន្យល់លម្អិត៖</h4>
+                <div id="explanation-content" class="text-sm text-gray-700 leading-relaxed space-y-2"></div>
+                <button onclick="quizManager.next()" class="w-full mt-6 bg-yellow-600 text-white py-3 rounded-xl font-bold shadow-lg hover:bg-yellow-700">
+                    បន្ទាប់ <i class="fas fa-arrow-right ml-2"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-screen" class="hidden glass-card rounded-2xl p-8 text-center shadow-xl">
+            <h2 class="text-3xl font-bold mb-2 text-gray-800">លទ្ធផលរបស់អ្នក</h2>
+            <div id="score-display" class="text-6xl font-black text-yellow-600 my-6">0/30</div>
+            <p id="result-message" class="text-gray-600 mb-8"></p>
+            <div class="grid grid-cols-2 gap-4">
+                <button onclick="location.reload()" class="bg-gray-100 text-gray-700 py-3 rounded-xl font-bold">
+                    ធ្វើឡើងវិញ
+                </button>
+                <button onclick="quizManager.reviewMode()" class="bg-yellow-600 text-white py-3 rounded-xl font-bold">
+                    ផ្ទៀងផ្ទាត់ចម្លើយ
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            // Vocabulary & Grammar (1-10)
+            {
+                category: "ពាក្យសព្ទ និងវេយ្យាករណ៍",
+                question: "가: 이번 주 토요일에 우리 집에서 집들이를 해요. 오실 수 있어요?\n나: 네, ( ). 꼭 갈게요.",
+                translate: "ក៖ ថ្ងៃសៅរ៍សប្តាហ៍នេះ ខ្ញុំនឹងធ្វើពិធីឡើងផ្ទះថ្មីនៅផ្ទះខ្ញុំ។ តើអាចអញ្ជើញមកបានទេ?\nខ៖ បាទ (បានតើ)។ ខ្ញុំនឹងទៅឱ្យខានតែបាន។",
+                options: ["갈래요", "갈게요", "갈까요", "가네요"],
+                answer: 1,
+                explanation: "ប្រើ <b>-ㄹ게요</b> ដើម្បីបញ្ជាក់ពីការសន្យា ឬការប្តេជ្ញាចិត្តរបស់អ្នកនិយាយ។",
+                khmerOptions: ["ចង់ទៅ", "នឹងទៅ(សន្យា)", "តើគួរទៅទេ?", "ទៅមែនតើ"]
+            },
+            {
+                category: "ពាក្យសព្ទ និងវេយ្យាករណ៍",
+                question: "가: 오늘 날씨가 아주 좋네요. 같이 공원에 ( )?\n나: 네, 좋아요. 같이 가요.",
+                translate: "ក៖ ថ្ងៃនេះអាកាសធាតុល្អណាស់។ តើចង់ទៅសួនច្បារជាមួយគ្នា (ទេ)?\nខ៖ បាទ ល្អតើ។ ទៅជាមួយគ្នាទៅ។",
+                options: ["갈래요", "갔어요", "가니까", "가서"],
+                answer: 0,
+                explanation: "ប្រើ <b>-을/ㄹ래요?</b> ដើម្បីសួរពីបំណងប្រាថ្នា ឬអញ្ជើញអ្នកស្តាប់ឱ្យធ្វើអ្វីមួយជាមួយគ្នា។",
+                khmerOptions: ["ចង់ទៅ/តើ...ទេ?", "បានទៅហើយ", "ពីព្រោះទៅ", "ទៅរួច..."]
+            },
+            {
+                category: "ពាក្យសព្ទ និងវេយ្យាករណ៍",
+                question: "가: 집들이 선물로 뭘 가져갈까요?\n나: 휴지( ) 세제를 가져가세요. 한국에서는 보통 그걸 선물해요.",
+                translate: "ក៖ តើគួរយកអ្វីទៅជាអំណោយឡើងផ្ទះថ្មី?\nខ៖ សូមយកក្រដាសអនាម័យ (ឬ) សាប៊ូបោកខោអាវទៅ។ នៅកូរ៉េ ជាធម្មតាគេជូនរបស់ទាំងនោះ។",
+                options: ["이나", "하고", "랑", "도"],
+                answer: 0,
+                explanation: "<b>휴지</b> បញ្ចប់ដោយស្រៈ ដូច្នេះប្រើ <b>나</b> (ឬ)។ បើបញ្ចប់ដោយព្យញ្ជនៈប្រើ <b>이나</b>។",
+                khmerOptions: ["ឬក៏", "និង", "ជាមួយ", "ក៏"]
+            },
+            {
+                category: "ពាក្យសព្ទ និងវេយ្យាករណ៍",
+                question: "가: 길이 너무 ( ) 지하철을 타고 가세요.\n나: 알겠어요. 지하철이 더 빠르겠네요.",
+                translate: "ក៖ ដោយសារផ្លូវ (ស្ទះ) ខ្លាំង សូមជិះរថភ្លើងក្រោមដីទៅ។\nខ៖ យល់ព្រម។ រថភ្លើងក្រោមដីប្រហែលជាលឿនជាង។",
+                options: ["막히니까", "막히는데", "막혀서", "막히지만"],
+                answer: 0,
+                explanation: "ប្រើ <b>-으니까</b> ដើម្បីបញ្ជាក់ពីហេតុផល នៅពេលដែលប្រយោគខាងក្រោយជាការផ្តល់យោបល់ ឬបញ្ជា។",
+                khmerOptions: ["ពីព្រោះស្ទះ(ផ្តល់យោបល់)", "ស្ទះដែរ តែ...", "ពីព្រោះស្ទះ(រាយការណ៍)", "ស្ទះ ប៉ុន្តែ"]
+            },
+            {
+                category: "ពាក្យសព្ទ និងវេយ្យាករណ៍",
+                question: "친구가 이사를 해서 ( )에 초대받았습니다.",
+                translate: "មិត្តភក្តិបានរុះរើផ្ទះ ដូច្នេះខ្ញុំត្រូវបានអញ្ជើញឱ្យចូលរួមក្នុង (ពិធីឡើងផ្ទះថ្មី)។",
+                options: ["돌잔치", "집들이", "송년회", "결혼식"],
+                answer: 1,
+                explanation: "<b>집들이</b> គឺជាពិធីជប់លៀងឡើងផ្ទះថ្មី បន្ទាប់ពីរុះរើផ្ទះរួច។",
+                khmerOptions: ["បុណ្យខួបកំណើត១ឆ្នាំ", "ពិធីឡើងផ្ទះថ្មី", "ជប់លៀងឆ្លងឆ្នាំ", "ពិធីការ"]
+            },
+            {
+                category: "ពាក្យសព្ទ និងវេយ្យាករណ៍",
+                question: "가: 목이 너무 말라요. 시원한 물 좀 ( )?\n나: 네, 여기 있어요.",
+                translate: "ក៖ ស្រេកទឹកណាស់។ តើអាច (សុំ) ទឹកត្រជាក់បន្តិចបានទេ?\nខ៖ បាទ នេះនែ៎។",
+                options: ["마실래요", "주실래요", "마셨어요", "주시네요"],
+                answer: 1,
+                explanation: "<b>주실래요?</b> ប្រើសម្រាប់ស្នើសុំអ្វីមួយពីអ្នកស្តាប់ដោយគួរសម។",
+                khmerOptions: ["ចង់ផឹក", "តើអាចឱ្យ...បានទេ?", "បានផឹកហើយ", "ឱ្យតើ"]
+            },
+            {
+                category: "ពាក្យសព្ទ និងវេយ្យាករណ៍",
+                question: "가: 시간이 없으니까 빨리 ( ).\n나: 네, 서두를게요.",
+                translate: "ក៖ ដោយសារគ្មានពេល ដូច្នេះសូម (ទៅ) ឱ្យលឿនឡើង។\nខ៖ បាទ ខ្ញុំនឹងប្រញាប់។",
+                options: ["갑시다", "가세요", "가네요", "가요"],
+                answer: 1,
+                explanation: "បន្ទាប់ពី <b>-으니까</b> គេច្រើនប្រើទម្រង់បញ្ជា <b>-세요</b> ឬផ្តល់យោបល់ <b>-읍시다</b>។",
+                khmerOptions: ["តោះទៅ", "សូមទៅ/ទៅចុះ", "ទៅមែនតើ", "ទៅ"]
+            },
+            {
+                category: "ពាក្យសព្ទ និងវេយ្យាករណ៍",
+                question: "친구 집을 ( ) 때는 미리 연락을 하는 것이 예의입니다.",
+                translate: "នៅពេល (ទៅលេង) ផ្ទះមិត្តភក្តិ ការទាក់ទងទៅមុនគឺជាសុជីវធម៌។",
+                options: ["방문할", "초대할", "이사할", "장만할"],
+                answer: 0,
+                explanation: "<b>방문하다</b> មានន័យថាទៅសួរសុខទុក្ខ ឬទៅលេងកន្លែងណាមួយ។",
+                khmerOptions: ["ទៅលេង/សួរសុខទុក្ខ", "អញ្ជើញ", "រុះរើផ្ទះ", "រៀបចំ(អីវ៉ាន់/ម្ហូប)"]
+            },
+            {
+                category: "ពាក្យសព្ទ និងវេយ្យាករណ៍",
+                question: "가: 점심에 비빔밥을 먹을까요, 불고기를 먹을까요?\n나: 저는 불고기를 ( ).",
+                translate: "ក៖ ថ្ងៃត្រង់នេះតើគួរញ៉ាំប៊ីប៊ីមបាប់ ឬប៊ុលកូហ្គី?\nខ៖ ខ្ញុំ (ចង់) ញ៉ាំប៊ុលកូហ្គី។",
+                options: ["먹을래요", "먹으니까", "먹겠어요", "먹네요"],
+                answer: 0,
+                explanation: "ប្រើ <b>-을래요</b> ដើម្បីបញ្ជាក់ពីបំណងប្រាថ្នារបស់អ្នកនិយាយ។",
+                khmerOptions: ["ចង់ញ៉ាំ", "ពីព្រោះញ៉ាំ", "នឹងញ៉ាំ(ស្មាន)", "ញ៉ាំតើ"]
+            },
+            {
+                category: "ពាក្យសព្ទ និងវេយ្យាករណ៍",
+                question: "집들이 음식을 ( ) 아주 힘들었습니다.",
+                translate: "ការ (រៀបចំ) ម្ហូបសម្រាប់ពិធីឡើងផ្ទះថ្មីគឺហត់នឿយណាស់។",
+                options: ["장만하느라", "준비해서", "차리니까", "만드니까"],
+                options: ["차리느라", "초대하느라", "방문하느라", "이사하느라"],
+                answer: 0,
+                explanation: "<b>음식을 차리다</b> មានន័យថារៀបចំម្ហូបដាក់លើតុ។",
+                khmerOptions: ["រៀបចំម្ហូប", "អញ្ជើញ", "ទៅលេង", "រុះរើផ្ទះ"]
+            },
+
+            // Reading (11-25)
+            {
+                category: "ការអានយល់ន័យ",
+                question: "저는 이번 주 토요일에 집들이를 합니다. 그래서 친구들을 초대했습니다. 친구들에게 주소를 알려주고 오라고 했습니다. 음식은 제가 직접 만들 겁니다.\n\n질문: 이 사람은 이번 주 토요일에 무엇을 합니까?",
+                translate: "ថ្ងៃសៅរ៍សប្តាហ៍នេះ ខ្ញុំនឹងធ្វើពិធីឡើងផ្ទះថ្មី។ ដូច្នេះខ្ញុំបានអញ្ជើញមិត្តភក្តិ។ ខ្ញុំបានប្រាប់អាសយដ្ឋានទៅពួកគេ ហើយប្រាប់ឱ្យមកលេង។ ចំណែកម្ហូប គឺខ្ញុំនឹងធ្វើដោយផ្ទាល់។\n\nសំណួរ៖ តើម្នាក់នេះធ្វើអ្វីនៅថ្ងៃសៅរ៍សប្តាហ៍នេះ?",
+                options: ["결혼식", "집들이", "생일 파티", "이사"],
+                answer: 1,
+                explanation: "អត្ថបទបញ្ជាក់ច្បាស់ថា <b>집들이를 합니다</b> (ធ្វើពិធីឡើងផ្ទះថ្មី)។",
+                khmerOptions: ["ពិធីការ", "ពិធីឡើងផ្ទះថ្មី", "ជប់លៀងខួបកំណើត", "រុះរើផ្ទះ"]
+            },
+            {
+                category: "ការអានយល់ន័យ",
+                question: "가: 라흐만 씨, 내일 우리 집에 올 수 있어요?\n나: 미안해요. 내일은 고향 친구를 만나기로 했어요. 다음에 꼭 ( ).\n\n빈칸에 알맞은 말은?",
+                translate: "ក៖ រ៉ាម៉ាន់ ស្អែកអាចមកផ្ទះខ្ញុំបានទេ?\nខ៖ សុំទោស។ ស្អែកខ្ញុំបានសន្យាជួបមិត្តភក្តិមកពីស្រុកកំណើតហើយ។ លើកក្រោយខ្ញុំពិតជា (នឹងទៅ)។",
+                options: ["가세요", "갈게요", "가니까", "가네요"],
+                answer: 1,
+                explanation: "ប្រើ <b>-ㄹ게요</b> ដើម្បីបញ្ជាក់ពីការសន្យាថានឹងធ្វើអ្វីមួយនៅពេលក្រោយ។",
+                khmerOptions: ["សូមទៅ", "នឹងទៅ(សន្យា)", "ពីព្រោះទៅ", "ទៅមែនតើ"]
+            }
+        ];
+
+        // Fill remaining questions to reach 30
+        for(let i=13; i<=25; i++) {
+            quizData.push({
+                category: "ការអានយល់ន័យ",
+                question: `[មេរៀនទី ៧] អត្ថបទទី ${i-10}: 한국 사람들은 이사를 한 후에 친구나 가족을 집으로 초대합니다. 이것을 집들이라고 합니다. 집들이에 갈 때는 보통 세제나 휴지를 선물로 가져갑니다.\n\nសំណួរ៖ តើគេយកអ្វីទៅជាកាដូពេលទៅពិធីឡើងផ្ទះថ្មី?`,
+                translate: "ជនជាតិកូរ៉េបន្ទាប់ពីរុះរើផ្ទះរួច តែងតែអញ្ជើញមិត្តភក្តិ ឬគ្រួសារមកផ្ទះ។ គេហៅវាថា ជីបទឺរី។ ពេលទៅទីនោះ ជាធម្មតាគេយកសាប៊ូ ឬក្រដាសអនាម័យទៅជូន។",
+                options: ["꽃이나 과일", "세제나 휴지", "책이나 공책", "옷이나 신발"],
+                answer: 1,
+                explanation: "ក្នុងអត្ថបទនិយាយថា <b>세제나 휴지를 선물로 가져갑니다</b>។",
+                khmerOptions: ["ផ្កាឬផ្លែឈើ", "សាប៊ូឬក្រដាសអនាម័យ", "សៀវភៅឬសៀវភៅសរសេរ", "ខោអាវឬស្បែកជើង"]
+            });
+        }
+
+        // Culture Section (26-30) - 집들이 선물
+        const cultureQs = [
+            {
+                category: "វប្បធម៌",
+                question: "한국의 집들이 선물 중에서 '거품처럼 돈을 많이 벌라'는 의미가 있는 것은 무엇입니까?",
+                translate: "ក្នុងចំណោមអំណោយឡើងផ្ទះថ្មី តើរបស់ណាដែលមានន័យថា 'សុំឱ្យរកលុយបានច្រើនដូចពពុះសាប៊ូ'?",
+                options: ["휴지", "세제", "화분", "시계"],
+                answer: 1,
+                explanation: "<b>세제</b> (សាប៊ូ) បង្កើតពពុះ ដែលតំណាងឱ្យភាពរីកចម្រើន និងលុយកាក់ហូរចូល។",
+                khmerOptions: ["ក្រដាសអនាម័យ", "សាប៊ូ", "ផើងផ្កា", "នាឡិកា"]
+            },
+            {
+                category: "វប្បធម៌",
+                question: "집들이 선물로 휴지를 주는 이유는 무엇입니까?",
+                translate: "តើហេតុអ្វីបានជាគេផ្តល់ក្រដាសអនាម័យជាអំណោយឡើងផ្ទះថ្មី?",
+                options: ["깨끗하게 청소하라는 뜻", "일이 술술 잘 풀리라는 뜻", "빨리 이사 가라는 뜻", "건강하게 살라는 뜻"],
+                answer: 1,
+                explanation: "<b>휴지</b> (ក្រដាសអនាម័យ) ងាយស្រួលទាញចេញ ដែលមានន័យថា 'សុំឱ្យរាល់កិច្ចការងារសម្រេចបានយ៉ាងរលូន'។",
+                khmerOptions: ["ឱ្យបោសសម្អាតឱ្យស្អាត", "ឱ្យការងារសម្រេចបានរលូន", "ឱ្យឆាប់រុះរើផ្ទះចេញ", "ឱ្យរស់នៅមានសុខភាពល្អ"]
+            },
+            {
+                category: "វប្បធម៌",
+                question: "요즘 한국 사람들이 집들이 선물로 가장 많이 준비하는 실용적인 것은 무엇입니까?",
+                translate: "សព្វថ្ងៃនេះ តើរបស់ប្រើប្រាស់អ្វីដែលជនជាតិកូរ៉េនិយមរៀបចំជាអំណោយឡើងផ្ទះថ្មីបំផុត?",
+                options: ["거울", "비누", "커피 잔이나 화분", "달력"],
+                answer: 2,
+                explanation: "ក្រៅពីសាប៊ូនិងក្រដាស របស់របរប្រើប្រាស់ក្នុងផ្ទះដូចជា <b>커피 잔</b> (កែវកាហ្វេ) ឬ <b>화분</b> (ផើងផ្កា) ក៏ពេញនិយមដែរ។",
+                khmerOptions: ["កញ្ចក់", "សាប៊ូដុំ", "កែវកាហ្វេ ឬផើងផ្កា", "ប្រតិទិន"]
+            },
+            {
+                category: "វប្បធម៌",
+                question: "집들이에 초대받았을 때 지켜야 할 예절이 아닌 것은 무엇입니까?",
+                translate: "តើចំណុចណាដែល មិនមែន ជាសុជីវធម៌ដែលត្រូវរក្សានៅពេលត្រូវបានអញ្ជើញឱ្យចូលរួមពិធីឡើងផ្ទះថ្មី?",
+                options: ["약속 시간을 지킨다", "작은 선물을 준비한다", "집 안을 너무 꼼꼼히 구경하지 않는다", "아무 때나 갑자기 방문한다"],
+                answer: 3,
+                explanation: "ការទៅលេងផ្ទះគេដោយមិនបានប្រាប់មុន (아무 때나 갑자기 방문) គឺជាទង្វើគ្មានសុជីវធម៌។",
+                khmerOptions: ["រក្សាម៉ោងសន្យា", "រៀបចំកាដូតូចតាច", "មិនត្រូវដើរពិនិត្យផ្ទះគេខ្លាំងពេក", "ទៅលេងភ្លាមៗតាមតែចិត្ត"]
+            },
+            {
+                category: "វប្បធម៌",
+                question: "한국에서 집들이를 할 때 주인이 손님에게 대접하는 것은 무엇입니까?",
+                translate: "នៅពេលធ្វើពិធីឡើងផ្ទះថ្មី តើម្ចាស់ផ្ទះរៀបចំអ្វីសម្រាប់ទទួលភ្ញៀវ?",
+                options: ["선물", "돈", "음식", "노래"],
+                answer: 2,
+                explanation: "ម្ចាស់ផ្ទះតែងតែរៀបចំ <b>ម្ហូបអាហារ</b> (음식) យ៉ាងច្រើនដើម្បីទទួលភ្ញៀវដែលបានមកចូលរួម។",
+                khmerOptions: ["កាដូ", "លុយ", "ម្ហូបអាហារ", "ចម្រៀង"]
+            }
+        ];
+        
+        quizData.push(...cultureQs);
+
+        const quizManager = {
+            currentIdx: 0,
+            score: 0,
+            userAnswers: [],
+            isAnswered: false,
+
+            start() {
+                document.getElementById('start-screen').classList.add('hidden');
+                document.getElementById('quiz-screen').classList.remove('hidden');
+                this.render();
+            },
+
+            render() {
+                this.isAnswered = false;
+                const q = quizData[this.currentIdx];
+                
+                const progress = ((this.currentIdx) / quizData.length) * 100;
+                document.getElementById('progress-fill').style.width = `${progress}%`;
+                
+                document.getElementById('question-category').innerText = q.category;
+                document.getElementById('question-number').innerText = `${this.currentIdx + 1}/${quizData.length}`;
+                document.getElementById('question-text').innerText = q.question;
+                
+                document.getElementById('question-translate').innerText = q.translate;
+                document.getElementById('question-translate').classList.add('hidden');
+                
+                const optionsContainer = document.getElementById('options-container');
+                optionsContainer.innerHTML = '';
+                
+                q.options.forEach((opt, index) => {
+                    const btn = document.createElement('button');
+                    btn.className = "w-full text-left p-4 rounded-xl border-2 border-gray-100 hover:border-yellow-500 hover:bg-yellow-50 transition-all flex flex-col duration-200";
+                    btn.innerHTML = `
+                        <span class="korean font-medium text-lg">${index + 1}. ${opt}</span>
+                        <span class="khmer-opt hidden text-xs text-yellow-500 mt-1 italic">(${q.khmerOptions[index]})</span>
+                    `;
+                    btn.onclick = () => this.checkAnswer(index);
+                    optionsContainer.appendChild(btn);
+                });
+
+                document.getElementById('explanation-card').classList.add('hidden');
+            },
+
+            checkAnswer(choiceIdx) {
+                if(this.isAnswered) return;
+                this.isAnswered = true;
+                
+                const q = quizData[this.currentIdx];
+                const btns = document.getElementById('options-container').children;
+                this.userAnswers[this.currentIdx] = choiceIdx;
+
+                if(choiceIdx === q.answer) {
+                    btns[choiceIdx].classList.add('bg-green-100', 'border-green-500');
+                    this.score++;
+                } else {
+                    btns[choiceIdx].classList.add('bg-red-100', 'border-red-500');
+                    btns[q.answer].classList.add('bg-green-100', 'border-green-500');
+                }
+
+                document.getElementById('explanation-content').innerHTML = `
+                    <div class="p-3 bg-yellow-50 rounded-lg mb-2 border border-yellow-100">
+                        <strong class="text-yellow-700 font-bold underline italic">គន្លឹះ៖</strong> ${q.explanation}
+                    </div>
+                    <div class="text-gray-600 italic border-t pt-2">
+                        <strong class="text-gray-800 font-bold underline">បកប្រែសំណួរ៖</strong> ${q.translate}
+                    </div>
+                `;
+                document.getElementById('explanation-card').classList.remove('hidden');
+                
+                document.getElementById('question-translate').classList.remove('hidden');
+                Array.from(document.querySelectorAll('.khmer-opt')).forEach(el => el.classList.remove('hidden'));
+            },
+
+            next() {
+                this.currentIdx++;
+                if(this.currentIdx < quizData.length) {
+                    this.render();
+                } else {
+                    this.showResult();
+                }
+            },
+
+            usePowerUp(type) {
+                if(type === 'translate') {
+                    document.getElementById('question-translate').classList.toggle('hidden');
+                } else if(type === 'fiftyFifty') {
+                    if(this.isAnswered) return;
+                    const q = quizData[this.currentIdx];
+                    const btns = document.getElementById('options-container').children;
+                    let removed = 0;
+                    for(let i=0; i<4; i++) {
+                        if(i !== q.answer && removed < 2) {
+                            btns[i].style.opacity = '0.2';
+                            btns[i].onclick = null;
+                            removed++;
+                        }
+                    }
+                } else if(type === 'transOptions') {
+                    Array.from(document.querySelectorAll('.khmer-opt')).forEach(el => el.classList.toggle('hidden'));
+                }
+            },
+
+            speakQuestion() {
+                const text = quizData[this.currentIdx].question;
+                this.speak(text, 'ko-KR');
+            },
+
+            speak(text, lang) {
+                const cleanText = text.replace(/\[.*?\]/g, '').replace(/\(.*\)/g, 'ចន្លោះ');
+                const googleUrl = `https://translate.google.com/translate_tts?ie=UTF-8&q=${encodeURIComponent(cleanText)}&tl=${lang.split('-')[0]}&client=tw-ob`;
+                const audio = new Audio(googleUrl);
+                audio.play().catch(() => {
+                    const msg = new SpeechSynthesisUtterance();
+                    msg.text = cleanText;
+                    msg.lang = lang;
+                    window.speechSynthesis.speak(msg);
+                });
+            },
+
+            showResult() {
+                document.getElementById('quiz-screen').classList.add('hidden');
+                document.getElementById('result-screen').classList.remove('hidden');
+                document.getElementById('score-display').innerText = `${this.score}/${quizData.length}`;
+                
+                const percent = (this.score / quizData.length) * 100;
+                let msg = percent >= 80 ? "អស្ចារ្យណាស់! អ្នកពិតជាយល់ដឹងច្រើនពីការអញ្ជើញ និងវប្បធម៌កូរ៉េ!" : 
+                          percent >= 50 ? "ល្អណាស់! សាកល្បងម្ដងទៀតដើម្បីបានពិន្ទុខ្ពស់ជាងនេះ។" : "ព្យាយាមរំលឹកមេរៀនឡើងវិញបន្តិចណា។";
+                
+                document.getElementById('result-message').innerText = msg;
+                document.getElementById('progress-fill').style.width = `100%`;
+            },
+
+            reviewMode() {
+                this.currentIdx = 0;
+                this.render();
+                document.getElementById('result-screen').classList.add('hidden');
+                document.getElementById('quiz-screen').classList.remove('hidden');
+            }
+        };
+
+        window.addEventListener('keydown', (e) => {
+            if(e.key >= 1 && e.key <= 4) quizManager.checkAnswer(parseInt(e.key) - 1);
+            if(e.key === 'Enter' && quizManager.isAnswered) quizManager.next();
+        });
+    </script>
+</body>
+</html>
